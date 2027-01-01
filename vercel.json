@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/:page(about|commercial|contact|residential|services|specialty|why-choose-us)",
+      "destination": "/:page.html"
+    }
+  ]
+}
