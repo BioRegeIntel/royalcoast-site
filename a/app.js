@@ -23,7 +23,8 @@
     });
   }
 
-  // Quote form -> mailto handoff (no backend required)
+  // Quote form -> mailto handoff (no backend required). Nothing reaches the office until the
+  // visitor presses Send in their own email app, so the page says so and offers two other ways.
   var form = document.getElementById('quoteform');
   if (form) {
     form.addEventListener('submit', function (e) {
@@ -40,7 +41,25 @@
         'Service needed: ' + (d.service || '') + '\n\n' +
         'Details:\n' + (d.message || '');
       window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      form.innerHTML = '<div class="formok">Thanks — your email app should open with the request ready to send.<br>If it did not, call us directly and we will take the details over the phone.</div>';
+      var panel = document.getElementById('quotenext');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'quotenext';
+        panel.className = 'formok';
+        panel.setAttribute('role', 'status');
+        form.appendChild(panel);
+      }
+      panel.innerHTML = '<p>One more step: press Send in the email that just opened. We do not have your request until you do.</p>' +
+        '<p style="font-weight:400">No email opened? Call <a href="tel:+12817856877">(281) 785-6877</a>, or copy your request and email it to <a href="mailto:' + to + '">' + to + '</a>.</p>' +
+        '<button type="button" class="btn btn-primary" id="quotecopy">Copy my request</button>';
+      document.getElementById('quotecopy').addEventListener('click', function () {
+        var btn = document.getElementById('quotecopy');
+        var done = function () { btn.textContent = 'Copied'; };
+        var failed = function () { btn.textContent = 'Could not copy. Please call us.'; };
+        if (!navigator.clipboard) { failed(); return; }
+        navigator.clipboard.writeText(body).then(done, failed);
+      });
+      panel.scrollIntoView({ block: 'nearest' });
     });
   }
 
